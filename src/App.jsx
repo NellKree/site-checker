@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { designs } from './designs/index.js'
+import { profiles } from './data/checkProfiles.js'
 import { normalizeUrl, runPageSpeed } from './services/pagespeed.js'
 import Gallery from './components/Gallery.jsx'
 import { Icon } from './components/Icons.jsx'
@@ -25,12 +26,12 @@ function DesignSwitcher({ selected }) {
 export default function App() {
   const [design, setDesign] = useState(currentDesign)
   const [url, setUrl] = useState('')
-  const [strategy, setStrategy] = useState('mobile')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  const [report, setReport] = useState(null)
+  const [fieldError, setFieldError] = useState('')
+  const [run, setRun] = useState(null)
   const [modal, setModal] = useState(null)
   const reportRef = useRef(null)
+  const busy = run?.profiles.some(profile => profile.status === 'pending') ?? false
+  const hasResults = run?.profiles.some(profile => profile.status === 'done') ?? false
 
   useEffect(() => {
     function changeDesign() {
@@ -42,19 +43,19 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = design ? `Срез — ${design.name}` : 'Срез — дизайн-лаборатория'
+    document.title = design ? `Срез — ${design.name}` : 'Срез — варианты интерфейса'
   }, [design])
 
   useEffect(() => {
-    if (!report) return
+    if (busy || !hasResults || document.querySelector('dialog[open]')) return
     reportRef.current?.focus({ preventScroll: true })
     reportRef.current?.scrollIntoView({
       behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       block: 'start',
     })
-  }, [report])
+  }, [busy, hasResults])
 
-  async function submit(event) {
+  function submit(event) {
     event.preventDefault()
     if (busy) return
 
@@ -62,32 +63,41 @@ export default function App() {
     try {
       normalized = normalizeUrl(url)
     } catch (failure) {
-      setError({ message: failure.message, field: true })
+      setFieldError(failure.message)
       return
     }
 
-    setError(null)
-    setReport(null)
-    setBusy(true)
-    try {
-      setReport(await runPageSpeed(normalized, strategy))
-    } catch (failure) {
-      setError({ message: failure.message })
-    } finally {
-      setBusy(false)
+    setFieldError('')
+    setRun({
+      url: normalized,
+      startedAt: new Date().toISOString(),
+      profiles: profiles.map(profile => ({ ...profile, status: 'pending' })),
+    })
+
+    function settle(id, result) {
+      setRun(current => ({
+        ...current,
+        profiles: current.profiles.map(profile => profile.id === id ? { ...profile, ...result } : profile),
+      }))
+    }
+
+    for (const { id } of profiles) {
+      runPageSpeed(normalized, id).then(
+        report => settle(id, { status: 'done', report }),
+        failure => settle(id, { status: 'error', error: failure.message || 'Повторите попытку позже.' }),
+      )
     }
   }
 
   const check = {
-    url, strategy, busy, error, submit,
-    setUrl: value => { setUrl(value); setError(null) },
-    setStrategy: value => { setStrategy(value); setError(null) },
+    url, run, busy, hasResults, fieldError, submit,
+    setUrl: value => { setUrl(value); setFieldError('') },
   }
   const offers = { onSoon: () => setModal('soon'), onAudit: () => setModal('audit') }
   const Design = design?.Component
 
   return <>
-    {Design ? <Design check={check} report={report} reportRef={reportRef} offers={offers}
+    {Design ? <Design check={check} reportRef={reportRef} offers={offers}
       switcher={<DesignSwitcher selected={design.id} />} /> : <Gallery designs={designs} />}
     {modal && <OfferModal key={modal} kind={modal} url={url} close={() => setModal(null)} />}
   </>

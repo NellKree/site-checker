@@ -1,105 +1,164 @@
+import { categories, metrics } from '../data/reportMapping.js'
 import { Icon } from './Icons.jsx'
+import ReportBoundary from './ReportBoundary.jsx'
 import './report.css'
 
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeStyle: 'short' })
 
-export function ReportMeta({ report }) {
-  const date = Date.parse(report.date)
-  return (
-    <div className="report-meta">
-      {report.demo && <strong className="demo-tag">Демонстрационные данные</strong>}
-      <p className="report-url">{report.url}</p>
-      {report.requestedUrl !== report.url && <p>Исходный адрес: {report.requestedUrl}</p>}
-      <p>{Number.isFinite(date) && <time dateTime={report.date}>{dateFormat.format(date)} · </time>}{report.device}{report.version && ` · Lighthouse ${report.version}`}</p>
-      <p>Источник данных — Google PageSpeed Insights</p>
-      {report.demo && <p>Это сохранённый пример отчёта для {new URL(report.url).hostname}.</p>}
+function collectFindings(profiles) {
+  const findings = profiles.flatMap(profile => profile.report?.findings ?? [])
+    .sort((left, right) => left.score - right.score)
+  const unique = new Map()
+  for (const item of findings) {
+    if (!unique.has(item.id)) unique.set(item.id, item)
+  }
+  return [...unique.values()]
+}
+
+function ReportMeta({ run, findingsCount }) {
+  const ready = run.profiles.filter(profile => profile.status === 'done')
+  const failed = run.profiles.filter(profile => profile.status === 'error')
+  const pending = run.profiles.some(profile => profile.status === 'pending')
+  const status = pending ? 'Проверка продолжается' : failed.length ? 'Проверка завершена частично' : 'Проверка завершена'
+
+  return <div className="report-meta">
+    <p className="report-url">{run.url}</p>
+    <div className="report-context">
+      <time dateTime={run.startedAt}>{dateFormat.format(new Date(run.startedAt))}</time>
+      <span className="report-status" data-status={pending ? 'pending' : failed.length ? 'error' : 'done'}>{status}</span>
     </div>
-  )
-}
-
-export function Scores({ scores }) {
-  return (
-    <dl className="scores">
-      {scores.map(({ id, label, value }) => (
-        <div className="score" key={id} data-band={value === null ? 'none' : value >= 90 ? 'good' : value >= 50 ? 'fair' : 'poor'}>
-          <dt>{label}</dt>
-          <dd>
-            <svg className="score-ring" aria-hidden="true" viewBox="0 0 64 64">
-              <circle cx="32" cy="32" r="28" pathLength="100" />
-              <circle cx="32" cy="32" r="28" pathLength="100" strokeDasharray={`${value ?? 0} 100`} />
-            </svg>
-            <span>{value ?? '—'}{value !== null && <span className="sr-only"> из 100</span>}</span>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-export function Metrics({ metrics }) {
-  return <div className="metrics-panel">
-    <h3>Метрики производительности</h3>
-    {metrics.length ? <dl className="metrics">{metrics.map(({ id, label, description, value }) =>
-      <div key={id}><dt>{label}<small>{description}</small></dt><dd>{value}</dd></div>
-    )}</dl> : <p>Метрики отсутствуют в ответе PageSpeed.</p>}
-
+    <p className="report-summary">
+      {ready.length === 2 ? 'Получены результаты для обеих версий сайта.' : `Получены результаты для ${ready[0].id === 'mobile' ? 'мобильной' : 'компьютерной'} версии сайта.`}
+      {findingsCount > 0 ? ' Ниже приведены основные замечания по доступным результатам.' : ' В доступных результатах замечаний нет.'}
+    </p>
+    {ready.filter(({ report }) => report.url !== run.url).map(({ id, label, report }) =>
+      <p key={id}>{label}: проверена страница {report.url}</p>)}
+    {failed.map(({ id, label, error }) => <p className="report-error" key={id}>{label}: {error}</p>)}
+    <p>Источник данных — Google PageSpeed Insights</p>
   </div>
 }
 
-export function Findings({ items }) {
-  return <section className="recommendations">
-    <h3>Замечания <span className="finding-count">{items.length}</span></h3>
-    {items.length > 0 ? <ul className="finding-list">
-      {items.slice(0, 3).map(({ id, title, displayValue }) =>
-        <li key={id}><strong>{title}</strong>{displayValue && <p>{displayValue}</p>}</li>
-      )}
-    </ul> : <p>По результатам проверки замечаний нет.</p>}
-  </section>
+function Comparison({ profiles, rows, caption, render }) {
+  return <table className="comparison">
+    <caption className="sr-only">{caption}</caption>
+    <colgroup><col /><col /><col /></colgroup>
+    <thead><tr>
+      <th scope="col">{caption}</th>
+      {profiles.map(({ id, column }) => <th scope="col" key={id}>{column}</th>)}
+    </tr></thead>
+    <tbody>{rows.map(([id, label, description]) => <tr key={id}>
+      <th scope="row">{label}{description && <small>{description}</small>}</th>
+      {profiles.map(profile => <td key={profile.id}>{render(profile.report, id)}</td>)}
+    </tr>)}</tbody>
+  </table>
 }
 
-function detailItems(items = []) {
-  return items.flatMap(item => {
-    const target = item.node?.selector || item.node?.snippet || item.url ||
-      item.source?.url || item.selector || item.request?.url
-    return [...(typeof target === 'string' ? [target] : []), ...detailItems(item.subItems?.items)]
-  })
+function MissingValue() {
+  return <span className="missing-value" title="Нет данных"><span aria-hidden="true">—</span><span className="sr-only">Нет данных</span></span>
+}
+
+function scoreCell(report, id) {
+  const value = report?.scores.find(score => score.id === id)?.value
+  if (value == null) return <MissingValue />
+  const band = value >= 90 ? 'good' : value >= 50 ? 'fair' : 'poor'
+  return <span className="score-value" data-band={band}>{value}<span className="sr-only"> из 100</span></span>
+}
+
+function metricCell(report, id) {
+  return report?.metrics.find(metric => metric.id === id)?.value ?? <MissingValue />
+}
+
+const scoreRows = categories.map(([id, label]) => [id, label, id === 'best-practices' ? 'Категория Best Practices в PageSpeed' : ''])
+
+function Findings({ items, profiles }) {
+  return <section className="recommendations">
+    <h3>Выявленные замечания <span className="finding-count">{items.length}</span></h3>
+    {items.length > 0 && <ul className="finding-list">
+      {items.slice(0, 3).map(({ id, title, displayValue }) =>
+        <li key={id}>
+          <div><strong>{title}</strong>{displayValue && <p>{displayValue}</p>}</div>
+          <small>{profiles.filter(profile => profile.report?.findings.some(item => item.id === id))
+            .map(({ column }) => column).join(' и ')}</small>
+        </li>
+      )}
+    </ul>}
+  </section>
 }
 
 function plainDescription(text) {
   return text.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1').replaceAll('`', '')
 }
 
-export function FullReport({ report, onOpen, chrome }) {
-  const { findings, fieldData } = report
-  const details = findings.flatMap(item => detailItems(item.details?.items))
+function FullReport({ run, findings, onOpen, chrome }) {
+  const details = run.profiles.flatMap(profile => profile.report?.findings.flatMap(item => item.targets) ?? [])
   const advice = findings.filter(item => item.description)
+  const fieldData = run.profiles.flatMap(profile => profile.report?.fieldData
+    .map(item => `${profile.column} · ${item.label} · ${item.value}`) ?? [])
   const sections = [
     { title: 'Расширенный перечень замечаний', entries: findings.map(item => item.title) },
     { title: 'Технические детали', entries: [...new Set(details)] },
     { title: 'Рекомендации по устранению', entries: advice.map(item => plainDescription(item.description)) },
-    { title: 'Данные реальных пользователей', entries: fieldData.map(item => `${item.label} · ${item.value}`) },
+    { title: 'Данные реальных пользователей', entries: fieldData },
   ].filter(section => section.entries.length > 0)
 
-  return <section className="full-report" aria-labelledby="full-report-title">
+  return <section className="full-report" id="full-report" tabIndex={-1} aria-labelledby="full-report-title">
     {chrome}
     <div className="full-report-inner">
       <header className="full-report-head">
-        <h2 id="full-report-title">Полный отчёт</h2>
-        <p>Расширенная автоматическая проверка</p>
+        <h2 id="full-report-title">Расширенный отчёт</h2>
+        <p>Подробные результаты проверки и рекомендации по устранению замечаний.</p>
       </header>
       {sections.length > 0 ? <div className="full-report-preview">
         {sections.map(({ title, entries }) => <section key={title} className="full-report-section">
           <h3>{title}</h3>
           <ul className="full-report-lines" aria-hidden="true">
-            {entries.map((entry, index) => <li key={index}>{entry}</li>)}
+            {entries.slice(0, 2).map((entry, index) => <li key={index}>{entry}</li>)}
           </ul>
         </section>)}
-      </div> : <p className="full-report-empty">Для этой страницы дополнительных данных нет.</p>}
+      </div> : <p className="full-report-empty">Дополнительных данных по доступным результатам нет.</p>}
       <div className="full-report-action">
-        <span className="full-report-lock"><Icon name="lock" size={23} /></span>
-        <div><strong>Расширенные результаты</strong><p>Покупка пока недоступна.</p></div>
-        <button className="action" type="button" onClick={onOpen}>Открыть полный отчёт — 3 990 ₽</button>
+        <span className="full-report-lock"><Icon name="lock" size={20} /></span>
+        <div><strong>Подробная автоматическая проверка</strong><p>Покупка пока недоступна.</p></div>
+        <button className="action" type="button" onClick={onOpen}>Получить полный отчёт — 3 990 ₽</button>
+      </div>
+      <div className="full-report-plans">
+        <h3>В планах расширенной проверки</h3>
+        <ul><li>Проверка функциональных требований</li><li>Проверка бизнес-требований</li><li>Юридические аспекты</li>
+          <li>Маркетинг и конверсия</li><li>Соответствие техническому заданию</li></ul>
       </div>
     </div>
   </section>
+}
+
+function BasicReport({ run, findings, reportRef, chrome }) {
+  return <section className="report" id="check-results" ref={reportRef} tabIndex={-1} aria-labelledby="check-results-title">
+    {chrome}
+    <div className="report-inner">
+      <p className="report-level">Базовая проверка · Бесплатно</p>
+      <h2 id="check-results-title">Результаты проверки</h2>
+      <ReportMeta run={run} findingsCount={findings.length} />
+      <Comparison profiles={run.profiles} rows={scoreRows} caption="Оценка из 100" render={scoreCell} />
+      <Findings items={findings} profiles={run.profiles} />
+      <details className="metrics-panel">
+        <summary>Скорость и стабильность сайта <Icon name="chevron" size={16} /></summary>
+        <Comparison profiles={run.profiles} rows={metrics} caption="Метрика" render={metricCell} />
+      </details>
+    </div>
+  </section>
+}
+
+function Reports({ run, reportRef, onOpen, chrome, fullChrome }) {
+  const findings = collectFindings(run.profiles)
+  return <>
+    <BasicReport run={run} findings={findings} reportRef={reportRef} chrome={chrome} />
+    <ReportBoundary id="full-report">
+      <FullReport run={run} findings={findings} onOpen={onOpen} chrome={fullChrome} />
+    </ReportBoundary>
+  </>
+}
+
+export function CheckResults(props) {
+  return <ReportBoundary key={props.run.startedAt}>
+    <Reports {...props} />
+  </ReportBoundary>
 }

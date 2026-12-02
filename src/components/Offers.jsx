@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icons.jsx'
 
 export function Offers({ onAudit }) {
-  return <section className="offers" aria-label="Экспертный аудит">
-    <article>
-      <Icon name="person" size={24} />
-      <div><h2>Экспертный аудит</h2><p>Независимая проверка сайта специалистом с рекомендациями по приёмке.</p></div>
-      <button className="secondary" type="button" onClick={onAudit}>Заказать аудит <Icon name="diagonal" size={15} /></button>
-    </article>
+  return <section className="offers" id="expert-audit" tabIndex={-1} aria-labelledby="audit-title">
+    <div><h2 id="audit-title">Экспертный аудит</h2>
+      <p>Специалист изучит ваш сайт, разберёт замечания и объяснит, что стоит уточнить у подрядчика перед приёмкой.</p></div>
+    <button className="secondary" type="button" onClick={onAudit}>Заказать аудит <Icon name="diagonal" size={15} /></button>
   </section>
 }
 

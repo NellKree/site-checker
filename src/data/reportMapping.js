@@ -1,17 +1,26 @@
 export const categories = [
   ['performance', 'Производительность'],
   ['accessibility', 'Доступность'],
-  ['best-practices', 'Лучшие практики'],
+  ['best-practices', 'Техническое качество'],
   ['seo', 'SEO'],
 ]
 
-const metrics = [
-  ['first-contentful-paint', 'FCP', 'Первое появление контента'],
-  ['largest-contentful-paint', 'LCP', 'Появление крупнейшего элемента'],
-  ['total-blocking-time', 'TBT', 'Время блокировки потока'],
-  ['cumulative-layout-shift', 'CLS', 'Смещение макета'],
-  ['speed-index', 'SI', 'Скорость появления содержимого'],
+export const metrics = [
+  ['first-contentful-paint', 'FCP', 'Когда появляется первое содержимое'],
+  ['largest-contentful-paint', 'LCP', 'Когда виден основной элемент'],
+  ['total-blocking-time', 'TBT', 'Как долго страница не отвечает'],
+  ['cumulative-layout-shift', 'CLS', 'Насколько сдвигаются элементы'],
+  ['speed-index', 'SI', 'Как быстро заполняется экран'],
 ]
+
+function detailTargets(items) {
+  if (!Array.isArray(items)) return []
+  return items.flatMap(item => {
+    const target = item?.node?.selector || item?.node?.snippet || item?.url ||
+      item?.source?.url || item?.selector || item?.request?.url
+    return [...(typeof target === 'string' ? [target] : []), ...detailTargets(item?.subItems?.items)]
+  })
+}
 
 export function mapReport(payload, { url, strategy, demo = false }) {
   const result = payload?.lighthouseResult
@@ -27,14 +36,22 @@ export function mapReport(payload, { url, strategy, demo = false }) {
     return { id, label, value: Number.isFinite(score) ? Math.round(score * 100) : null }
   })
   const auditIds = new Set(categories.flatMap(([id]) =>
-    result.categories[id]?.auditRefs?.map(audit => audit.id) ?? []
+    Array.isArray(result.categories[id]?.auditRefs)
+      ? result.categories[id].auditRefs.map(audit => audit?.id).filter(Boolean)
+      : []
   ))
   const findings = [...auditIds]
     .map(id => ({ id, ...result.audits[id] }))
-    .filter(audit => audit.title && Number.isFinite(audit.score) && audit.score < 0.9 &&
+    .filter(audit => typeof audit.title === 'string' && audit.title && Number.isFinite(audit.score) && audit.score < 0.9 &&
       !['informative', 'manual', 'notApplicable', 'error'].includes(audit.scoreDisplayMode) &&
       !metrics.some(([id]) => id === audit.id))
     .sort((left, right) => left.score - right.score)
+    .map(({ id, title, score, displayValue, description, details }) => ({
+      id, title, score,
+      displayValue: typeof displayValue === 'string' ? displayValue : '',
+      description: typeof description === 'string' ? description : '',
+      targets: [...new Set(detailTargets(details?.items))],
+    }))
 
   return {
     url: result.finalDisplayedUrl || result.finalUrl || result.requestedUrl || payload.id || url,
@@ -47,11 +64,11 @@ export function mapReport(payload, { url, strategy, demo = false }) {
     scores,
     metrics: metrics.flatMap(([id, label, description]) => {
       const value = result.audits[id]?.displayValue
-      return value ? [{ id, label, description, value }] : []
+      return typeof value === 'string' && value ? [{ id, label, description, value }] : []
     }),
     findings,
     fieldData: Object.entries(payload.loadingExperience?.metrics ?? {})
-      .filter(([, metric]) => Number.isFinite(metric.percentile) && metric.percentile >= 0)
+      .filter(([, metric]) => Number.isFinite(metric?.percentile) && metric.percentile >= 0)
       .flatMap(([id, metric]) => {
         const labels = {
           FIRST_CONTENTFUL_PAINT_MS: 'FCP',
