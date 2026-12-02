@@ -15,7 +15,7 @@ export default function Gallery({ designs }) {
     <header className="gallery-top wrap"><Brand /></header>
     <main id="main" className="wrap">
       <section className="gallery-intro">
-        <h1>Проверка сайта<br />перед приёмкой</h1>
+        <h1>Проверка сайта</h1>
         <p>Выберите интерфейс, чтобы проверить сайт вашей компании и сравнить результаты для телефона и компьютера.</p>
       </section>
       <section aria-labelledby="gallery-title">

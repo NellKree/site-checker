@@ -24,7 +24,7 @@ export default function Desktop({ check, offers, switcher, reportRef }) {
           <WindowBar icon="scan">Проверка сайта</WindowBar>
           <section className="desk-content">
             <h1>Независимая<br />проверка сайта</h1>
-            <p>Узнайте, какие замечания есть на сайте вашей компании перед приёмкой работы подрядчика.</p>
+            <p>Узнайте, какие замечания есть на сайте вашей компании.</p>
             <CheckForm check={check} />
           </section>
         </div>

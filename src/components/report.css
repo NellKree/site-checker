@@ -53,9 +53,7 @@
 .full-report-lines::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--locked-surface) 86%, transparent)); }
 .full-report-lines li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; filter: blur(4px); font-size: 13px; padding-block: 4px; }
 .full-report-measurement { display: inline-flex; gap: 12px; }
-.full-report-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: 16px; }
-.full-report-action p { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
-.full-report-action p svg { color: var(--mark); }
+.full-report-action { margin-top: 16px; }
 .full-report-action .action { max-width: 100%; padding-block: 8px; white-space: normal; text-align: center; }
 @media (max-width: 480px) {
   .comparison col:first-child { width: 54%; }

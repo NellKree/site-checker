@@ -11,13 +11,13 @@ export default function Minimal({ check, offers, switcher, reportRef }) {
     <main id="main" className="wrap">
       <section className="minimal-hero">
         <h1>Независимая<br />проверка сайта</h1>
-        <p>Проверьте сайт вашей компании и узнайте, на что обратить внимание перед приёмкой работы подрядчика.</p>
+        <p>Проверьте сайт вашей компании и узнайте, на что стоит обратить внимание.</p>
         <CheckForm check={check} />
       </section>
       <Directions />
       {check.hasResults && <CheckResults run={check.run} reportRef={reportRef} onOpen={offers.onSoon} />}
       <Offers onAudit={offers.onAudit} />
     </main>
-    <footer className="wrap site-foot"><span>Срез</span><span>Проверка сайта перед приёмкой</span></footer>
+    <footer className="wrap site-foot"><span>Срез</span></footer>
   </div>
 }

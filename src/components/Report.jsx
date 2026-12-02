@@ -117,8 +117,9 @@ function FullReport({ run, findings, onOpen }) {
         </section>)}
       </div> : <p className="full-report-empty">Дополнительных данных по доступным результатам нет.</p>}
       <div className="full-report-action">
-        <p><Icon name="lock" size={20} />Покупка пока недоступна.</p>
-        <button className="action" type="button" onClick={onOpen}>Получить полный отчёт за&nbsp;3&nbsp;990&nbsp;₽</button>
+        <button className="action" type="button" onClick={onOpen}>
+          <Icon name="lock" size={18} /><span>Получить полный отчёт за&nbsp;3&nbsp;990&nbsp;₽</span>
+        </button>
       </div>
     </div>
   </section>
