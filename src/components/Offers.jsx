@@ -22,7 +22,7 @@ export function OfferModal({ kind, url, close }) {
   return <dialog ref={dialog} className="modal" onClose={close} aria-labelledby="offer-title">
     <button type="button" className="modal-close" aria-label="Закрыть" onClick={() => dialog.current.close()}><Icon name="cross" /></button>
     {kind === 'soon' ? <>
-      <h2 id="offer-title">Полный отчёт — 3 990 ₽</h2>
+      <h2 id="offer-title">Полный отчёт за&nbsp;3&nbsp;990&nbsp;₽</h2>
       <p>Расширенная автоматическая проверка покажет полный список замечаний, доступные технические детали и рекомендации по исправлению.</p>
       <p><strong>Покупка пока недоступна.</strong></p>
     </> : <>

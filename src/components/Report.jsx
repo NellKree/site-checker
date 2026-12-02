@@ -89,11 +89,12 @@ function plainDescription(text) {
   return text.replace(/\[([^\]]+)\]\(https?:\/\/[^\s)]+\)/g, '$1').replaceAll('`', '')
 }
 
-function FullReport({ run, findings, onOpen, chrome }) {
+function FullReport({ run, findings, onOpen }) {
   const details = run.profiles.flatMap(profile => profile.report?.findings.flatMap(item => item.targets) ?? [])
   const advice = findings.filter(item => item.description)
-  const fieldData = run.profiles.flatMap(profile => profile.report?.fieldData
-    .map(item => `${profile.column} · ${item.label} · ${item.value}`) ?? [])
+  const fieldData = run.profiles.flatMap(profile => profile.report?.fieldData.map(({ label, value }) =>
+    <span className="full-report-measurement"><span>{profile.column}</span><span>{label}</span><span>{value}</span></span>
+  ) ?? [])
   const sections = [
     { title: 'Расширенный перечень замечаний', entries: findings.map(item => item.title) },
     { title: 'Технические детали', entries: [...new Set(details)] },
@@ -102,7 +103,6 @@ function FullReport({ run, findings, onOpen, chrome }) {
   ].filter(section => section.entries.length > 0)
 
   return <section className="full-report" id="full-report" tabIndex={-1} aria-labelledby="full-report-title">
-    {chrome}
     <div className="full-report-inner">
       <header className="full-report-head">
         <h2 id="full-report-title">Расширенный отчёт</h2>
@@ -117,14 +117,8 @@ function FullReport({ run, findings, onOpen, chrome }) {
         </section>)}
       </div> : <p className="full-report-empty">Дополнительных данных по доступным результатам нет.</p>}
       <div className="full-report-action">
-        <span className="full-report-lock"><Icon name="lock" size={20} /></span>
-        <div><strong>Подробная автоматическая проверка</strong><p>Покупка пока недоступна.</p></div>
-        <button className="action" type="button" onClick={onOpen}>Получить полный отчёт — 3 990 ₽</button>
-      </div>
-      <div className="full-report-plans">
-        <h3>В планах расширенной проверки</h3>
-        <ul><li>Проверка функциональных требований</li><li>Проверка бизнес-требований</li><li>Юридические аспекты</li>
-          <li>Маркетинг и конверсия</li><li>Соответствие техническому заданию</li></ul>
+        <p><Icon name="lock" size={20} />Покупка пока недоступна.</p>
+        <button className="action" type="button" onClick={onOpen}>Получить полный отчёт за&nbsp;3&nbsp;990&nbsp;₽</button>
       </div>
     </div>
   </section>
@@ -134,7 +128,7 @@ function BasicReport({ run, findings, reportRef, chrome }) {
   return <section className="report" id="check-results" ref={reportRef} tabIndex={-1} aria-labelledby="check-results-title">
     {chrome}
     <div className="report-inner">
-      <p className="report-level">Базовая проверка · Бесплатно</p>
+      <p className="report-level">Бесплатная проверка</p>
       <h2 id="check-results-title">Результаты проверки</h2>
       <ReportMeta run={run} findingsCount={findings.length} />
       <Comparison profiles={run.profiles} rows={scoreRows} caption="Оценка из 100" render={scoreCell} />
@@ -147,12 +141,12 @@ function BasicReport({ run, findings, reportRef, chrome }) {
   </section>
 }
 
-function Reports({ run, reportRef, onOpen, chrome, fullChrome }) {
+function Reports({ run, reportRef, onOpen, chrome }) {
   const findings = collectFindings(run.profiles)
   return <>
     <BasicReport run={run} findings={findings} reportRef={reportRef} chrome={chrome} />
     <ReportBoundary id="full-report">
-      <FullReport run={run} findings={findings} onOpen={onOpen} chrome={fullChrome} />
+      <FullReport run={run} findings={findings} onOpen={onOpen} />
     </ReportBoundary>
   </>
 }

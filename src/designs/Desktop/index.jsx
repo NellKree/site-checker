@@ -30,12 +30,10 @@ export default function Desktop({ check, offers, switcher, reportRef }) {
         </div>
         <Directions />
         {check.hasResults && <CheckResults run={check.run} reportRef={reportRef} onOpen={offers.onSoon}
-          chrome={<WindowBar icon="file">Диагностика</WindowBar>}
-          fullChrome={<WindowBar icon="lock">Полный отчёт</WindowBar>} />}
+          chrome={<WindowBar icon="file">Диагностика</WindowBar>} />}
         {!check.hasResults && <section id="full-report" className="desk-empty desk-window" tabIndex={-1} aria-labelledby="empty-report-title">
-          <WindowBar icon="file">Полный отчёт</WindowBar>
-          <div><h2 id="empty-report-title">Расширенный отчёт</h2>
-            <p>{check.busy ? 'Отчёт появится здесь, когда будут доступны результаты.' : 'Запустите проверку сайта, чтобы получить отчёт.'}</p></div>
+          <h2 id="empty-report-title">Расширенный отчёт</h2>
+          <p>{check.busy ? 'Отчёт появится здесь, когда будут доступны результаты.' : 'Запустите проверку сайта, чтобы получить отчёт.'}</p>
         </section>}
         <Offers onAudit={offers.onAudit} />
       </div>

@@ -16,10 +16,10 @@
 .desk-dock button:hover { background: #e9e0ff; }
 .desk-dock svg { color: var(--accent); }
 .desktop .comparison thead { background: #efebff; }
+.desktop .full-report-inner { padding-block: clamp(16px, 3.2vw, 32px); }
 .desktop .full-report-section { background: #f5f2ff; }
 .desktop .offers { padding: clamp(16px, 4.1vw, 32px); }
-.desk-empty { scroll-margin-block: 18px; }
-.desk-empty > div:last-child { padding: clamp(16px, 3.2vw, 28px); }
+.desk-empty { padding: clamp(16px, 3.2vw, 28px) clamp(16px, 4.1vw, 44px); scroll-margin-block: 18px; }
 .desk-empty h2 { font-size: 20px; letter-spacing: -.02em; }
 .desk-empty p { margin-top: 5px; font-size: 14px; color: var(--muted); }
 .desktop .site-foot { border-color: #a398cb; }

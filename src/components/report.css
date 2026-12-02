@@ -52,14 +52,11 @@
 .full-report-lines { position: relative; margin: 0; padding: 1px 0 8px; list-style: none; user-select: none; color: var(--muted); min-height: 36px; }
 .full-report-lines::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent, color-mix(in srgb, var(--locked-surface) 86%, transparent)); }
 .full-report-lines li { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; filter: blur(4px); font-size: 13px; padding-block: 4px; }
-.full-report-action { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.full-report-lock { display: grid; place-items: center; width: 37px; height: 37px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--mark); }
-.full-report-action > div { flex: 1 1 180px; font-size: 13px; }
-.full-report-action p { margin-top: 3px; color: var(--muted); font-size: 12px; }
-.full-report-action .action { max-width: 100%; white-space: normal; text-align: center; }
-.full-report-plans { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
-.full-report-plans h3 { font-size: 13px; }
-.full-report-plans ul { display: flex; flex-wrap: wrap; gap: 5px 16px; padding-left: 17px; margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+.full-report-measurement { display: inline-flex; gap: 12px; }
+.full-report-action { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 16px; margin-top: 16px; }
+.full-report-action p { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 13px; }
+.full-report-action p svg { color: var(--mark); }
+.full-report-action .action { max-width: 100%; padding-block: 8px; white-space: normal; text-align: center; }
 @media (max-width: 480px) {
   .comparison col:first-child { width: 54%; }
   .comparison th, .comparison td { padding-inline: 3px; }
