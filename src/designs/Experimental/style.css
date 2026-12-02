@@ -10,7 +10,6 @@
 .exp-console { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 18px; max-width: 850px; margin-top: 32px; border: 1px solid var(--line); background: #20192f; padding: 14px; }
 .exp-console > span { align-self: start; color: var(--accent); padding: 7px 9px; border: 1px solid var(--line); font: 11px var(--mono); }
 .experimental .check-entry { gap: 0; }
-.experimental .mode label:has(input:checked) { background: #392e52; }
 .exp-report { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 22px; border-block: 1px solid var(--line); padding-block: 24px; }
 .exp-report header { grid-column: 1 / -1; }
 .exp-report .scores { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: 1.55fr 1fr 1fr 1fr; }

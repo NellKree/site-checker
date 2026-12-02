@@ -7,7 +7,7 @@ function PreviewBar() {
 }
 
 const previews = {
-  minimal: <div className="mini-minimal"><small>● Независимая проверка сайтов</small><strong>Проверьте сайт<br />перед приёмкой.</strong><span>Отчёт Google PageSpeed Insights</span><PreviewBar /></div>,
+  minimal: <div className="mini-minimal"><small>● Независимая проверка сайтов</small><strong>Проверьте сайт<br />перед приёмкой.</strong><span>Технический отчёт по одной ссылке</span><PreviewBar /></div>,
   laboratory: <div className="mini-lab"><div><small>ПРОТОКОЛ / 01</small><strong>Измерьте<br />свой сайт.</strong></div><Signal /><PreviewBar /></div>,
   desktop: <div className="mini-desktop"><div className="mini-window"><small>⊞ &nbsp; Проверка сайта</small><div><Icon name="scan" /><strong>Рабочий стол<br />проверки.</strong><PreviewBar /></div></div><div className="mini-dock"><Icon name="scan" /><Icon name="file" /><Icon name="person" /></div></div>,
   editorial: <div className="mini-ed"><div><small>01 / БЕСПЛАТНАЯ ПРОВЕРКА</small><strong>Сайт<br />на срезе.</strong></div><Cut /><PreviewBar /></div>,
@@ -23,10 +23,10 @@ export default function Gallery({ designs }) {
     <main id="main" className="wrap">
       <section className="gallery-intro">
         <div><div className="gallery-kicker"><i /> СЕРИЯ ИССЛЕДОВАНИЙ / 01</div><h1>Сайт на срезе<span>.</span></h1></div>
-        <p>Две концепции сервиса независимой проверки сайтов. Откройте любую, чтобы пройти проверку и сравнить отчёты.</p>
+        <p>Шесть концепций сервиса независимой проверки сайтов. Откройте любую, чтобы пройти проверку и сравнить отчёты.</p>
       </section>
       <section aria-labelledby="gallery-title">
-        <div className="gallery-section"><h2 id="gallery-title">Визуальные концепции</h2><span>{designs.map(({ number }) => number).join(', ')} / КАТАЛОГ</span></div>
+        <div className="gallery-section"><h2 id="gallery-title">Визуальные концепции</h2><span>01–06 / КАТАЛОГ</span></div>
         <div className="gallery-grid">{designs.map(({ id, number, name, type, description }) =>
           <a className="gallery-card" href={`#/${id}`} key={id} aria-label={`Открыть ${name} — ${description}`}>
             <div className={`preview preview-${id}`} aria-hidden="true">

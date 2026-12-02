@@ -9,7 +9,6 @@
 .minimal .check-entry { padding: 5px; border: 1px solid #c5c8d5; border-radius: 11px; background: white; box-shadow: 0 4px 10px #161e390c; }
 .minimal .check-input { border-color: transparent; }
 .minimal .check-input:has([aria-invalid="true"]) { border-color: #a52821; }
-.minimal .mode label:has(input:checked) { background: #e8e9f2; }
 .minimal-strip { border-block: 1px solid var(--line); display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px; padding: 14px 0; color: var(--muted); font-size: 13px; }
 .minimal-strip span:first-child { color: var(--ink); font-weight: 650; }
 .minimal .report { border: 1px solid var(--line); border-radius: 12px; padding: clamp(17px, 4vw, 45px); background: white; }

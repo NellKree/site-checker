@@ -11,7 +11,6 @@
 .ed-intro { border-block: 1px solid var(--line); padding: 19px 18px 19px 0; font-size: clamp(15px, 2vw, 23px); line-height: 1.4; }
 .ed-hero .check { border: 1px solid var(--line); border-right: 0; padding: 16px; }
 .editorial .check-entry { gap: 0; }
-.editorial .mode label:has(input:checked) { background: #e8ddcb; }
 .ed-report { border-top: 2px solid var(--ink); display: grid; grid-template-columns: 1.07fr .93fr; }
 .ed-report header { padding-block: 19px; }
 .ed-report h2 { font-size: clamp(36px, 7vw, 92px); line-height: .95; margin-top: 12px; }

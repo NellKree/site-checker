@@ -13,10 +13,6 @@
 .lab-form > div, .lab-form > form { padding: clamp(16px, 3vw, 34px); }
 .lab-form > div { border-right: 1px solid var(--line); padding-left: 0; }
 .lab-form h2 { font-size: clamp(20px, 3vw, 34px); letter-spacing: -.045em; margin-top: 6px; }
-.laboratory .check-entry, .laboratory .mode { gap: 0; }
-.laboratory .mode label { border: 1px solid var(--line); }
-.laboratory .mode label + label { border-left: 0; }
-.laboratory .mode label:has(input:checked) { background: #dce7d8; }
 .lab-report { border: 1px solid var(--line); }
 .lab-report > header { padding: 19px; border-bottom: 1px solid var(--line); background: #dfeadc; }
 .lab-report h2 { margin-top: 8px; }
@@ -41,3 +37,4 @@
   .laboratory .offers article { grid-template-columns: 27px 1fr; }
   .laboratory .offers button { grid-column: 2; justify-self: start; }
 }
+.laboratory .check-entry { gap: 0; }

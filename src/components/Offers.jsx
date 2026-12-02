@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from './Icons.jsx'
 
-export function Offers({ onSoon, onAudit }) {
-  return <section className="offers" aria-label="Дополнительные услуги">
-    <article>
-      <Icon name="file" size={24} />
-      <div><h2>Полный отчёт <span>3 990 ₽</span></h2><p>Расширенная проверка сайта на соответствие техническому заданию.</p></div>
-      <button className="secondary" type="button" onClick={onSoon}>Получить полный отчёт <Icon name="diagonal" size={15} /></button>
-    </article>
+export function Offers({ onAudit }) {
+  return <section className="offers" aria-label="Экспертный аудит">
     <article>
       <Icon name="person" size={24} />
       <div><h2>Экспертный аудит</h2><p>Независимая проверка сайта специалистом с рекомендациями по приёмке.</p></div>
@@ -29,8 +24,9 @@ export function OfferModal({ kind, url, close }) {
   return <dialog ref={dialog} className="modal" onClose={close} aria-labelledby="offer-title">
     <button type="button" className="modal-close" aria-label="Закрыть" onClick={() => dialog.current.close()}><Icon name="cross" /></button>
     {kind === 'soon' ? <>
-      <h2 id="offer-title">Скоро появится</h2>
-      <p>Здесь будет расширенная проверка сайта по техническому заданию.</p>
+      <h2 id="offer-title">Полный отчёт — 3 990 ₽</h2>
+      <p>Расширенная автоматическая проверка покажет полный список замечаний, доступные технические детали и рекомендации по исправлению.</p>
+      <p><strong>Покупка пока недоступна.</strong></p>
     </> : <>
       <h2 id="offer-title">Экспертный аудит</h2>
       <p>Демонстрационная форма. Заявки пока не отправляются.</p>

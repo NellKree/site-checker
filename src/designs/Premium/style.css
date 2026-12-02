@@ -9,7 +9,6 @@
 .premium-graphic { background: #263b34; color: #c8c09c; padding: 15px; border: 5px solid #263b34; outline: 1px solid #8e9781; outline-offset: -11px; }
 .premium-graphic .folio { width: 100%; max-height: 390px; }
 .premium-graphic figcaption { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #8e9781; margin-inline: 5px; padding: 10px 3px 2px; font: 12px var(--serif); }
-.premium .mode label:has(input:checked) { background: #dedfce; }
 .premium-report { background: var(--surface); padding: clamp(16px, 4vw, 46px); border: 1px solid var(--line); }
 .premium-report header { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; align-items: start; }
 .premium-report h2 { font-size: clamp(32px, 5vw, 67px); margin-top: 5px; }

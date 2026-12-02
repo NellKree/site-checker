@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { designs } from './designs/index.js'
 import { normalizeUrl, runPageSpeed } from './services/pagespeed.js'
-import { mapReport } from './data/reportMapping.js'
-import demo from './data/demo-report.json'
 import Gallery from './components/Gallery.jsx'
 import { Icon } from './components/Icons.jsx'
 import { OfferModal } from './components/Offers.jsx'
@@ -27,7 +25,6 @@ function DesignSwitcher({ selected }) {
 export default function App() {
   const [design, setDesign] = useState(currentDesign)
   const [url, setUrl] = useState('')
-  const [mode, setMode] = useState('demo')
   const [strategy, setStrategy] = useState('mobile')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -73,12 +70,7 @@ export default function App() {
     setReport(null)
     setBusy(true)
     try {
-      if (mode === 'demo') {
-        await new Promise(resolve => setTimeout(resolve, 320))
-        setReport(mapReport(demo, { url: demo.id, demo: true }))
-      } else {
-        setReport(await runPageSpeed(normalized, strategy))
-      }
+      setReport(await runPageSpeed(normalized, strategy))
     } catch (failure) {
       setError({ message: failure.message })
     } finally {
@@ -87,9 +79,8 @@ export default function App() {
   }
 
   const check = {
-    url, mode, strategy, busy, error, submit,
+    url, strategy, busy, error, submit,
     setUrl: value => { setUrl(value); setError(null) },
-    setMode: value => { setMode(value); setError(null) },
     setStrategy: value => { setStrategy(value); setError(null) },
   }
   const offers = { onSoon: () => setModal('soon'), onAudit: () => setModal('audit') }

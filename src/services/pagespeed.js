@@ -18,29 +18,59 @@ export function normalizeUrl(value) {
   }
 }
 
+function apiError(response, payload) {
+  const error = payload?.error
+  const reasons = new Set([
+    ...(error?.details ?? []).map(detail => detail.reason),
+    ...(error?.errors ?? []).map(detail => detail.reason),
+  ])
+
+  if (reasons.has('API_KEY_HTTP_REFERRER_BLOCKED')) {
+    return 'Google отклонил запрос из-за ограничения ключа по адресу сайта. Запустите проверку на https://nellkree.online/.'
+  }
+  if (reasons.has('API_KEY_INVALID') || reasons.has('keyInvalid') || reasons.has('API_KEY_EXPIRED')) {
+    return 'Google не принял ключ PageSpeed. Проверьте настройки сервиса.'
+  }
+  if (reasons.has('SERVICE_DISABLED') || reasons.has('accessNotConfigured') || reasons.has('API_KEY_SERVICE_BLOCKED')) {
+    return 'Ключу недоступен PageSpeed Insights API. Проверьте настройки проекта Google Cloud.'
+  }
+  if (response.status === 429 || error?.status === 'RESOURCE_EXHAUSTED' ||
+      ['RATE_LIMIT_EXCEEDED', 'QUOTA_EXCEEDED', 'rateLimitExceeded', 'dailyLimitExceeded', 'quotaExceeded'].some(reason => reasons.has(reason))) {
+    return 'Исчерпана квота PageSpeed. Попробуйте позже.'
+  }
+  if (response.status === 401 || response.status === 403) {
+    return 'Google ограничил доступ к PageSpeed. Проверьте настройки и ограничения ключа.'
+  }
+  if (response.status === 400 || response.status === 404 ||
+      /FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|NO_FCP|DNS_FAILURE|net::ERR_/i.test(error?.message ?? '')) {
+    return 'PageSpeed не смог проверить страницу. Проверьте, что ссылка открывается без входа.'
+  }
+  return 'PageSpeed временно недоступен. Повторите проверку позже.'
+}
+
 export async function runPageSpeed(url, strategy) {
+  const key = import.meta.env.VITE_PAGESPEED_API_KEY?.trim()
+  if (!key) throw new Error('Проверка сайта пока недоступна. Ключ PageSpeed не настроен.')
+
   const endpoint = new URL('https://www.googleapis.com/pagespeedonline/v5/runPagespeed')
-  endpoint.search = new URLSearchParams({ url, strategy, locale: 'ru' })
+  endpoint.search = new URLSearchParams({ url, strategy, locale: 'ru', key })
   for (const [category] of categories) endpoint.searchParams.append('category', category)
 
   let response
+  let payload
   try {
-    response = await fetch(endpoint, { signal: AbortSignal.timeout(100_000) })
+    response = await fetch(endpoint, { signal: AbortSignal.timeout(120_000), referrerPolicy: 'strict-origin' })
+    payload = await response.json()
   } catch (error) {
-    throw new Error(error.name === 'TimeoutError'
-      ? 'PageSpeed не ответил вовремя. Повторите проверку позже.'
-      : 'Не удалось подключиться к PageSpeed. Проверьте подключение или откройте демо.')
+    if (error.name === 'TimeoutError') {
+      throw new Error('PageSpeed не ответил вовремя. Повторите проверку позже.')
+    }
+    if (response && error.name === 'SyntaxError') {
+      throw new Error('PageSpeed вернул некорректный ответ. Повторите проверку позже.')
+    }
+    throw new Error('Не удалось подключиться к PageSpeed. Проверьте подключение и повторите попытку.')
   }
 
-  if (response.status === 429 || response.status === 403) {
-    throw new Error('Google PageSpeed ограничил запросы без ключа. Повторите проверку позже или откройте демо.')
-  }
-  if (response.status === 400 || response.status === 404) {
-    throw new Error('PageSpeed не смог открыть этот адрес. Проверьте ссылку и доступность страницы.')
-  }
-  if (!response.ok) {
-    throw new Error('Google PageSpeed временно недоступен. Повторите проверку позже.')
-  }
-  const payload = await response.json().catch(() => null)
-  return mapReport(payload, { url, demo: false })
+  if (!response.ok) throw new Error(apiError(response, payload))
+  return mapReport(payload, { url, strategy })
 }
